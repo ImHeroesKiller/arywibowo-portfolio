@@ -148,7 +148,7 @@ $PubKey=(Get-Content "$KeyFile.pub" -Raw).Trim();
 ssh -o StrictHostKeyChecking=accept-new "${UbuntuUser}@${UbuntuHost}" `
 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && grep -qxF '$PubKey' ~/.ssh/authorized_keys 2>/dev/null || echo '$PubKey' >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys";
 
-if ($LASTEXITCODE -ne 0) {
+if (\$LASTEXITCODE -ne 0) {
     Write-Host "Gagal memasang SSH key ke Ubuntu. Setup dihentikan." -ForegroundColor Red;
     exit 1
 }
