@@ -245,7 +245,7 @@ Write-Host "ssh -p $RemotePort WINDOWS_USERNAME@127.0.0.1" -ForegroundColor Cyan
 }
 
 
-const ubuntuAdminKeyScript = String.raw\`#!/usr/bin/env bash
+const ubuntuAdminKeyScript = String.raw`#!/usr/bin/env bash
 set -euo pipefail
 
 KEY_FILE="$HOME/.ssh/windows_admin_ed25519"
@@ -259,15 +259,15 @@ fi
 chmod 600 "$KEY_FILE"
 echo "Salin public key ini ke skrip Windows Administrator Access:"
 cat "$KEY_FILE.pub"
-\`;
+;`
 
-const windowsAdminAccessScript = String.raw\`# Jalankan di PowerShell dengan Run as administrator.
+const windowsAdminAccessScript = String.raw`# Jalankan di PowerShell dengan Run as administrator.
 # Membuat akun lokal administrator khusus untuk akses dari Ubuntu.
 $ErrorActionPreference = "Stop"
 $UserName = "ubuntu-admin"
 $PublicKey = Read-Host "Tempel public key ssh-ed25519 dari Ubuntu"
 
-if ($PublicKey -notmatch '^ssh-ed25519\\s+\\S+') {
+if ($PublicKey -notmatch '^ssh-ed25519\s+\S+') {
     throw "Public key tidak valid. Gunakan isi file windows_admin_ed25519.pub dari Ubuntu."
 }
 
@@ -278,7 +278,7 @@ if (-not $ExistingUser) {
 }
 
 $AdminGroup = (Get-LocalGroup -SID "S-1-5-32-544").Name
-$IsAdmin = Get-LocalGroupMember -Group $AdminGroup | Where-Object { $_.Name -match "\\\\ubuntu-admin$" }
+$IsAdmin = Get-LocalGroupMember -Group $AdminGroup | Where-Object { $_.Name -match "\\ubuntu-admin$" }
 if (-not $IsAdmin) {
     Add-LocalGroupMember -Group $AdminGroup -Member $UserName
 }
@@ -295,7 +295,7 @@ if (-not (Test-Path $AuthorizedKeys) -or -not (Select-String -Path $AuthorizedKe
 if ($LASTEXITCODE -ne 0) { throw "Gagal mengatur izin administrators_authorized_keys." }
 
 $SshdConfig = Join-Path $SshDir "sshd_config"
-$HasAdminKeyDirective = Select-String -Path $SshdConfig -Pattern '^\\s*AuthorizedKeysFile\\s+__PROGRAMDATA__/ssh/administrators_authorized_keys\\s*
+$HasAdminKeyDirective = Select-String -Path $SshdConfig -Pattern '^\s*AuthorizedKeysFile\s+__PROGRAMDATA__/ssh/administrators_authorized_keys\s*
   const t = copy[locale] ?? copy.id;
   const [status, setStatus] = useState<AccessStatus | null>(null);
   const [pin, setPin] = useState("");
@@ -620,9 +620,9 @@ if ($LASTEXITCODE -ne 0) { throw "Validasi sshd_config gagal. Layanan tidak dire
 Restart-Service sshd
 Write-Host "Akses administrator siap. Firewall inbound tidak diubah." -ForegroundColor Green
 Write-Host "Dari Ubuntu: ssh -i ~/.ssh/windows_admin_ed25519 -p 2222 $UserName@127.0.0.1" -ForegroundColor Cyan
-\`;
+;`
 
-const ubuntuCoordinatorScript = String.raw\`#!/usr/bin/env bash
+const ubuntuCoordinatorScript = String.raw`#!/usr/bin/env bash
 set -euo pipefail
 
 WINDOWS_USER="ubuntu-admin"
@@ -658,9 +658,9 @@ case "$ACTION" in
     exit 2
     ;;
 esac
-\`;
+;`
 
-const windowsBackupScript = String.raw\`# Sesuaikan UbuntuHost dan SourceDir sebelum dijalankan.
+const windowsBackupScript = String.raw`# Sesuaikan UbuntuHost dan SourceDir sebelum dijalankan.
 $ErrorActionPreference = "Stop"
 $UbuntuHost = "140.213.13.250"
 $UbuntuUser = "mrbowo"
@@ -683,7 +683,7 @@ if ($LASTEXITCODE -ne 0) { throw "Pengiriman backup gagal. Arsip lokal tetap dis
 
 Remove-Item $Archive -Force
 Write-Host "Backup berhasil dikirim ke Ubuntu." -ForegroundColor Green
-\`;
+;`
 
 export function ShellLibraryClient({ locale }: Props) {
   const t = copy[locale] ?? copy.id;
