@@ -121,7 +121,7 @@ function buildReverseSshScript(host: string, user: string, port: string) {
   const safeUser = user.trim() || "mrbowo";
   const safePort = /^\d{1,5}$/.test(port.trim()) ? port.trim() : "2222";
 
-  return \`$UbuntuHost="${safeHost}"; $UbuntuUser="${safeUser}"; $RemotePort=${safePort}; $BaseDir="C:\\ProgramData\\UbuntuReverseSSH"; $KeyFile="$BaseDir\\id_ed25519"; $TunnelScript="$BaseDir\\reverse-tunnel.ps1"; $TaskName="Ubuntu Persistent Reverse SSH";
+  return `$UbuntuHost="${safeHost}"; $UbuntuUser="${safeUser}"; $RemotePort=${safePort}; $BaseDir="C:\\ProgramData\\UbuntuReverseSSH"; $KeyFile="$BaseDir\\id_ed25519"; $TunnelScript="$BaseDir\\reverse-tunnel.ps1"; $TaskName="Ubuntu Persistent Reverse SSH";
 
 Write-Host "=== Setup Reverse SSH Windows -> Ubuntu ===" -ForegroundColor Cyan;
 
