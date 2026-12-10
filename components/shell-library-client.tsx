@@ -217,7 +217,7 @@ Write-Host "Tunnel background task:";
 Get-ScheduledTask -TaskName $TaskName | Select-Object TaskName,State;
 Write-Host "";
 Write-Host "Dari Ubuntu akses Windows dengan:";
-Write-Host "ssh -p $RemotePort WINDOWS_USERNAME@127.0.0.1" -ForegroundColor Cyan;\`;
+Write-Host "ssh -p $RemotePort WINDOWS_USERNAME@127.0.0.1" -ForegroundColor Cyan;`;
 }
 
 export function ShellLibraryClient({ locale }: Props) {
