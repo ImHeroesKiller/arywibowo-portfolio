@@ -7,7 +7,6 @@ import {
   KeyRound,
   LockKeyhole,
   Search,
-  ShieldCheck,
   TerminalSquare,
 } from "lucide-react";
 
