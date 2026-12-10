@@ -41,8 +41,10 @@ const copy = {
     admin: "Administrator",
     windows: "Windows 11",
     category: "SSH / Remote Access",
-    copyScript: "Salin Script",
+    copyScript: "Salin skrip lengkap",
     copied: "Tersalin",
+    previewLabel: "Preview kode",
+    previewHint: "Preview dipersingkat. Tombol salin menyalin skrip lengkap.",
     generator: "Konfigurasi",
     host: "Ubuntu Host",
     user: "Ubuntu User",
@@ -51,7 +53,7 @@ const copy = {
       "PIN hanya berupa gate 4 digit. Untuk akses sensitif bernilai tinggi, gunakan autentikasi yang lebih kuat.",
     firstScript: "Windows → Ubuntu Persistent Reverse SSH",
     firstScriptDesc:
-      "Mengaktifkan OpenSSH Server Windows dan membuat reverse SSH tunnel persisten menuju Ubuntu. Tunnel berjalan di background melalui Task Scheduler dan otomatis reconnect.",
+      "Menyiapkan OpenSSH dan tunnel Windows → Ubuntu yang berjalan di background serta tersambung ulang otomatis.",
     ubuntuAdminKeyTitle: "Buat key Ubuntu untuk Windows",
     ubuntuAdminKeyDesc: "Buat key SSH khusus di Ubuntu. Salin public key yang ditampilkan ke skrip Windows administrator.",
     windowsAdminTitle: "Akses administrator Ubuntu → Windows",
@@ -80,8 +82,10 @@ const copy = {
     admin: "Administrator",
     windows: "Windows 11",
     category: "SSH / Remote Access",
-    copyScript: "Copy Script",
+    copyScript: "Copy full script",
     copied: "Copied",
+    previewLabel: "Code preview",
+    previewHint: "Preview is shortened. The copy button copies the complete script.",
     generator: "Configuration",
     host: "Ubuntu Host",
     user: "Ubuntu User",
@@ -90,7 +94,7 @@ const copy = {
       "A 4-digit PIN is only a lightweight access gate. Use stronger authentication for high-value sensitive access.",
     firstScript: "Windows → Ubuntu Persistent Reverse SSH",
     firstScriptDesc:
-      "Enables Windows OpenSSH Server and creates a persistent reverse SSH tunnel to Ubuntu. The tunnel runs in the background via Task Scheduler and reconnects automatically.",
+      "Sets up OpenSSH and a background Windows → Ubuntu tunnel with automatic reconnect.",
     ubuntuAdminKeyTitle: "Generate Ubuntu key for Windows",
     ubuntuAdminKeyDesc: "Create a dedicated SSH key on Ubuntu. Copy the displayed public key into the Windows administrator script.",
     windowsAdminTitle: "Ubuntu → Windows administrator access",
@@ -117,8 +121,10 @@ const copy = {
     admin: "管理员",
     windows: "Windows 11",
     category: "SSH / Remote Access",
-    copyScript: "复制脚本",
+    copyScript: "复制完整脚本",
     copied: "已复制",
+    previewLabel: "代码预览",
+    previewHint: "这里只显示简短预览；复制按钮会复制完整脚本。",
     generator: "配置",
     host: "Ubuntu Host",
     user: "Ubuntu User",
@@ -126,7 +132,7 @@ const copy = {
     note: "4 位 PIN 仅适合作为轻量访问门槛。高敏感访问应使用更强的身份验证。",
     firstScript: "Windows → Ubuntu Persistent Reverse SSH",
     firstScriptDesc:
-      "启用 Windows OpenSSH Server，并建立到 Ubuntu 的持久反向 SSH 隧道。隧道通过 Task Scheduler 在后台运行并自动重连。",
+      "配置 OpenSSH，并建立后台运行、自动重连的 Windows → Ubuntu 隧道。",
     ubuntuAdminKeyTitle: "为 Windows 创建 Ubuntu 密钥",
     ubuntuAdminKeyDesc: "在 Ubuntu 创建专用 SSH 密钥，并将显示的公钥粘贴到 Windows 管理员脚本中。",
     windowsAdminTitle: "Ubuntu → Windows 管理员访问",
@@ -252,6 +258,12 @@ const windowsAdminAccessScript = "# Jalankan di PowerShell dengan Run as adminis
 const ubuntuCoordinatorScript = "#!/usr/bin/env bash\nset -euo pipefail\nWINDOWS_USER=\"ubuntu-admin\"\nWINDOWS_PORT=\"2222\"\nWINDOWS_HOST=\"127.0.0.1\"\nKEY_FILE=\"$HOME/.ssh/windows_admin_ed25519\"\nwin() {\n  ssh -i \"$KEY_FILE\" -p \"$WINDOWS_PORT\" -o ConnectTimeout=5 \"$WINDOWS_USER@$WINDOWS_HOST\" \"$@\"\n}\nACTION=\"help\"\nif [ \"$#\" -gt 0 ]; then ACTION=\"$1\"; fi\ncase \"$ACTION\" in\n  connect)\n    shift\n    win \"$@\"\n    ;;\n  status)\n    win \"powershell.exe -NoProfile -Command Get-ComputerInfo\"\n    ;;\n  put)\n    if [ \"$#\" -ne 3 ]; then echo \"Pakai: $0 put FILE_LOKAL PATH_WINDOWS\"; exit 2; fi\n    scp -i \"$KEY_FILE\" -P \"$WINDOWS_PORT\" -r \"$2\" \"$WINDOWS_USER@$WINDOWS_HOST:$3\"\n    ;;\n  get)\n    if [ \"$#\" -ne 3 ]; then echo \"Pakai: $0 get PATH_WINDOWS FILE_LOKAL\"; exit 2; fi\n    scp -i \"$KEY_FILE\" -P \"$WINDOWS_PORT\" -r \"$WINDOWS_USER@$WINDOWS_HOST:$2\" \"$3\"\n    ;;\n  *)\n    echo \"Perintah: connect [COMMAND], status, put FILE_LOKAL PATH_WINDOWS, get PATH_WINDOWS FILE_LOKAL\"\n    exit 2\n    ;;\nesac";
 
 const windowsBackupScript = "# Sesuaikan UbuntuHost dan SourceDir sebelum dijalankan.\n$ErrorActionPreference = \"Stop\"\n$UbuntuHost = \"140.213.13.250\"\n$UbuntuUser = \"mrbowo\"\n$KeyFile = \"C:\\ProgramData\\UbuntuReverseSSH\\id_ed25519\"\n$SourceDir = Join-Path $env:USERPROFILE \"Documents\"\n$BackupDir = Join-Path $env:ProgramData \"UbuntuReverseSSH\\backups\"\n$Archive = Join-Path $BackupDir (\"documents-\" + (Get-Date -Format \"yyyyMMdd-HHmmss\") + \".zip\")\n$Ssh = Join-Path $env:WINDIR \"System32\\OpenSSH\\ssh.exe\"\n$Scp = Join-Path $env:WINDIR \"System32\\OpenSSH\\scp.exe\"\nNew-Item -ItemType Directory -Force -Path $BackupDir | Out-Null\nCompress-Archive -Path $SourceDir -DestinationPath $Archive -CompressionLevel Optimal\n& $Ssh -i $KeyFile -o BatchMode=yes -o StrictHostKeyChecking=accept-new \"$UbuntuUser@$UbuntuHost\" \"mkdir -p ~/backups/windows\"\nif ($LASTEXITCODE -ne 0) { throw \"Gagal menyiapkan folder backup di Ubuntu.\" }\n$RemotePath = $UbuntuUser + \"@\" + $UbuntuHost + \":backups/windows/\"\n& $Scp -i $KeyFile -o BatchMode=yes -o StrictHostKeyChecking=accept-new $Archive $RemotePath\nif ($LASTEXITCODE -ne 0) { throw \"Pengiriman backup gagal. Arsip lokal tetap disimpan di $Archive\" }\nRemove-Item $Archive -Force\nWrite-Host \"Backup berhasil dikirim ke Ubuntu.\" -ForegroundColor Green";
+function previewScript(source: string, maxLines = 5) {
+  const lines = source.split("\n");
+  const preview = lines.slice(0, maxLines).join("\n");
+  return lines.length > maxLines ? preview + "\n…" : preview;
+}
+
 export function ShellLibraryClient({ locale }: Props) {
   const t = copy[locale] ?? copy.id;
   const [status, setStatus] = useState<AccessStatus | null>(null);
@@ -457,104 +469,65 @@ export function ShellLibraryClient({ locale }: Props) {
           </div>
         </div>
 
-        <div className="p-5 sm:p-8">
+        <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-3">
           {visible && (
-            <article className="rounded-2xl border border-white/10 bg-white/[0.035]">
-              <div className="border-b border-white/10 p-5 sm:p-6">
+            <article className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.035]">
+              <div className="border-b border-white/10 p-5">
                 <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">
-                    PowerShell
-                  </span>
-                  <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-                    {t.admin}
-                  </span>
-                  <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                    {t.windows}
-                  </span>
-                  <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">
-                    {t.category}
-                  </span>
+                  <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">PowerShell</span>
+                  <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">{t.admin}</span>
+                  <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">{t.windows}</span>
                 </div>
-                <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">
-                  {t.firstScript}
-                </h2>
-                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">
-                  {t.firstScriptDesc}
-                </p>
+                <h2 className="mt-4 text-lg font-bold text-white">{t.firstScript}</h2>
+                <p className="mt-2 text-sm leading-5 text-slate-400">{t.firstScriptDesc}</p>
               </div>
-
-              <div className="grid gap-6 p-5 lg:grid-cols-[280px_minmax(0,1fr)] sm:p-6">
-                <div>
-                  <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-400">
-                    {t.generator}
-                  </h3>
-                  <div className="mt-4 space-y-4">
-                    {[
-                      [t.host, host, setHost],
-                      [t.user, user, setUser],
-                      [t.port, port, setPort],
-                    ].map(([label, value, setter]) => (
-                      <label key={label as string} className="block">
-                        <span className="mb-1.5 block text-xs font-semibold text-slate-400">
-                          {label as string}
-                        </span>
-                        <input
-                          value={value as string}
-                          onChange={(event) =>
-                            (setter as (value: string) => void)(event.target.value)
-                          }
-                          className="w-full rounded-xl border border-white/10 bg-[#0b1527] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-blue-400/60"
-                        />
-                      </label>
-                    ))}
-                  </div>
-
-                  <div className="mt-5 rounded-xl border border-amber-400/15 bg-amber-400/[0.06] p-3 text-xs leading-5 text-amber-100/80">
-                    <ShieldCheck className="mb-2 size-4 text-amber-300" />
-                    {t.note}
-                  </div>
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    [t.host, host, setHost],
+                    [t.user, user, setUser],
+                    [t.port, port, setPort],
+                  ].map(([label, value, setter]) => (
+                    <label key={label as string} className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-400">{label as string}</span>
+                      <input
+                        value={value as string}
+                        onChange={(event) => (setter as (value: string) => void)(event.target.value)}
+                        className="w-full rounded-lg border border-white/10 bg-[#0b1527] px-3 py-2 text-sm text-slate-100 outline-none focus:border-blue-400/60"
+                      />
+                    </label>
+                  ))}
                 </div>
-
-                <div className="min-w-0">
-                  <div className="mb-3 flex items-center justify-end">
-                    <button
-                      type="button"
-                      onClick={() => copyScript(script, "reverse-ssh")}
-                      className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
-                    >
-                      {copied === "reverse-ssh" ? (
-                        <Check className="size-4 text-emerald-300" />
-                      ) : (
-                        <Clipboard className="size-4" />
-                      )}
-                      {copied === "reverse-ssh" ? t.copied : t.copyScript}
-                    </button>
-                  </div>
-                  <pre className="max-h-[660px] overflow-auto rounded-2xl border border-white/10 bg-[#030712] p-4 text-[12px] leading-6 text-slate-300 shadow-inner sm:p-5 sm:text-[13px]">
-                    <code>{script}</code>
-                  </pre>
-                </div>
+                <div className="text-xs font-medium text-slate-500">{t.previewLabel} · {t.previewHint}</div>
+                <pre className="max-h-32 overflow-hidden rounded-xl border border-white/10 bg-[#030712] p-3 text-[11px] leading-5 text-slate-400"><code>{previewScript(script)}</code></pre>
+                <button
+                  type="button"
+                  onClick={() => copyScript(script, "reverse-ssh")}
+                  className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                >
+                  {copied === "reverse-ssh" ? <Check className="size-4 text-emerald-300" /> : <Clipboard className="size-4" />}
+                  {copied === "reverse-ssh" ? t.copied : t.copyScript}
+                </button>
               </div>
             </article>
           )}
           {matchingExtraScripts.map((item) => (
-            <article key={item.id} className="mt-5 rounded-2xl border border-white/10 bg-white/[0.035]">
-              <div className="border-b border-white/10 p-5 sm:p-6">
+            <article key={item.id} className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.035]">
+              <div className="border-b border-white/10 p-5">
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">{item.language}</span>
                   <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">{t.category}</span>
                 </div>
-                <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">{item.title}</h2>
-                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">{item.description}</p>
+                <h2 className="mt-4 text-lg font-bold text-white">{item.title}</h2>
+                <p className="mt-2 text-sm leading-5 text-slate-400">{item.description}</p>
               </div>
-              <div className="p-5 sm:p-6">
-                <div className="mb-3 flex justify-end">
-                  <button type="button" onClick={() => copyScript(item.script, item.id)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
-                    {copied === item.id ? <Check className="size-4 text-emerald-300" /> : <Clipboard className="size-4" />}
-                    {copied === item.id ? t.copied : t.copyScript}
-                  </button>
-                </div>
-                <pre className="max-h-[660px] overflow-auto rounded-2xl border border-white/10 bg-[#030712] p-4 text-[12px] leading-6 text-slate-300 shadow-inner sm:p-5 sm:text-[13px]"><code>{item.script}</code></pre>
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                <div className="text-xs font-medium text-slate-500">{t.previewLabel} · {t.previewHint}</div>
+                <pre className="max-h-32 overflow-hidden rounded-xl border border-white/10 bg-[#030712] p-3 text-[11px] leading-5 text-slate-400"><code>{previewScript(item.script)}</code></pre>
+                <button type="button" onClick={() => copyScript(item.script, item.id)} className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
+                  {copied === item.id ? <Check className="size-4 text-emerald-300" /> : <Clipboard className="size-4" />}
+                  {copied === item.id ? t.copied : t.copyScript}
+                </button>
               </div>
             </article>
           ))}
