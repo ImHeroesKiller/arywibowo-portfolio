@@ -263,7 +263,7 @@ export function ShellLibraryClient({ locale }: Props) {
   const [host, setHost] = useState("140.213.13.250");
   const [user, setUser] = useState("mrbowo");
   const [port, setPort] = useState("2222");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
 
   const script = useMemo(
     () => buildReverseSshScript(host, user, port),
@@ -324,10 +324,10 @@ export function ShellLibraryClient({ locale }: Props) {
     }
   }
 
-  async function copyScript() {
-    await navigator.clipboard.writeText(script);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+  async function copyScript(text: string, id: string) {
+    await navigator.clipboard.writeText(text);
+    setCopied(id);
+    window.setTimeout(() => setCopied(""), 1800);
   }
 
   if (!status) {
@@ -413,6 +413,17 @@ export function ShellLibraryClient({ locale }: Props) {
     );
   }
 
+  const extraScripts = [
+    { id: "ubuntu-admin-key", title: t.ubuntuAdminKeyTitle, description: t.ubuntuAdminKeyDesc, language: "Bash", script: ubuntuAdminKeyScript },
+    { id: "windows-admin", title: t.windowsAdminTitle, description: t.windowsAdminDesc, language: "PowerShell", script: windowsAdminAccessScript },
+    { id: "ubuntu-coordinator", title: t.ubuntuCoordinatorTitle, description: t.ubuntuCoordinatorDesc, language: "Bash", script: ubuntuCoordinatorScript },
+    { id: "windows-backup", title: t.windowsBackupTitle, description: t.windowsBackupDesc, language: "PowerShell", script: windowsBackupScript },
+  ];
+  const matchingExtraScripts = extraScripts.filter((item) =>
+    !query.trim() ||
+    item.title.toLowerCase().includes(query.toLowerCase()) ||
+    item.description.toLowerCase().includes(query.toLowerCase())
+  );
   const visible =
     !query.trim() ||
     t.firstScript.toLowerCase().includes(query.toLowerCase()) ||
@@ -526,6 +537,27 @@ export function ShellLibraryClient({ locale }: Props) {
               </div>
             </article>
           )}
+          {matchingExtraScripts.map((item) => (
+            <article key={item.id} className="mt-5 rounded-2xl border border-white/10 bg-white/[0.035]">
+              <div className="border-b border-white/10 p-5 sm:p-6">
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">{item.language}</span>
+                  <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">{t.category}</span>
+                </div>
+                <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">{item.title}</h2>
+                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">{item.description}</p>
+              </div>
+              <div className="p-5 sm:p-6">
+                <div className="mb-3 flex justify-end">
+                  <button type="button" onClick={() => copyScript(item.script, item.id)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
+                    {copied === item.id ? <Check className="size-4 text-emerald-300" /> : <Clipboard className="size-4" />}
+                    {copied === item.id ? t.copied : t.copyScript}
+                  </button>
+                </div>
+                <pre className="max-h-[660px] overflow-auto rounded-2xl border border-white/10 bg-[#030712] p-4 text-[12px] leading-6 text-slate-300 shadow-inner sm:p-5 sm:text-[13px]"><code>{item.script}</code></pre>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
