@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "algorithm": "scrypt",
+  "salt": "a6f4e0cce6b023e00902085207a9e239685f76c32e9d0e7b",
+  "hash": "4a8880fe446c5622a9f5ee7dc8b302c149e882f690c7e4faf7ff0c9dfb0df60106658126e2d7a597b68d102c8c5040905c54e939e7cda4a2e5aaad2c4c6d10bd",
+  "createdAt": "2026-12-10T14:22:22.776Z"
+}
