@@ -17,18 +17,22 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale } = await params;
-
-  return createPageMetadata({
+  const metadata = createPageMetadata({
     title: "Windows Shell Library",
     description:
       "Kumpulan PowerShell dan Windows shell utilities milik Ary Wibowo.",
     path: "/shells",
     locale: locale as Locale,
+  });
+
+  return {
+    ...metadata,
     robots: {
       index: false,
       follow: false,
+      nocache: true,
     },
-  });
+  };
 }
 
 export default async function ShellLibraryPage({ params }: PageProps) {
