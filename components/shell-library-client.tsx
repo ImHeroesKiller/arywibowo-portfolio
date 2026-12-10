@@ -121,7 +121,7 @@ function buildReverseSshScript(host: string, user: string, port: string) {
   const safeUser = user.trim() || "mrbowo";
   const safePort = /^\d{1,5}$/.test(port.trim()) ? port.trim() : "2222";
 
-  return `$UbuntuHost="${safeHost}"; $UbuntuUser="${safeUser}"; $RemotePort=${safePort}; $BaseDir="C:\\ProgramData\\UbuntuReverseSSH"; $KeyFile="$BaseDir\\id_ed25519"; $TunnelScript="$BaseDir\\reverse-tunnel.ps1"; $TaskName="Ubuntu Persistent Reverse SSH";
+  return \`$UbuntuHost="${safeHost}"; $UbuntuUser="${safeUser}"; $RemotePort=${safePort}; $BaseDir="C:\\ProgramData\\UbuntuReverseSSH"; $KeyFile="$BaseDir\\id_ed25519"; $TunnelScript="$BaseDir\\reverse-tunnel.ps1"; $TaskName="Ubuntu Persistent Reverse SSH";
 
 Write-Host "=== Setup Reverse SSH Windows -> Ubuntu ===" -ForegroundColor Cyan;
 
@@ -145,7 +145,7 @@ Write-Host "Password Ubuntu mungkin diminta SATU KALI untuk memasang SSH key." -
 
 $PubKey=(Get-Content "$KeyFile.pub" -Raw).Trim();
 
-ssh -o StrictHostKeyChecking=accept-new "${UbuntuUser}@${UbuntuHost}" `
+ssh -o StrictHostKeyChecking=accept-new "\${UbuntuUser}@\${UbuntuHost}" \`
 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && grep -qxF '$PubKey' ~/.ssh/authorized_keys 2>/dev/null || echo '$PubKey' >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys";
 
 if (!$?) {
@@ -155,19 +155,19 @@ if (!$?) {
 
 # Persistent auto-reconnect tunnel script
 @"
-while (\$true) {
-    & `"\$env:WINDIR\\System32\\OpenSSH\\ssh.exe`" `
-        -i `"$KeyFile`" `
-        -N `
-        -T `
-        -R ${RemotePort}:127.0.0.1:22 `
-        -o ExitOnForwardFailure=yes `
-        -o ServerAliveInterval=30 `
-        -o ServerAliveCountMax=3 `
-        -o TCPKeepAlive=yes `
-        -o BatchMode=yes `
-        -o StrictHostKeyChecking=accept-new `
-        ${UbuntuUser}@${UbuntuHost}
+while ($true) {
+    & \`"$env:WINDIR\\System32\\OpenSSH\\ssh.exe\`" \`
+        -i \`"$KeyFile\`" \`
+        -N \`
+        -T \`
+        -R \${RemotePort}:127.0.0.1:22 \`
+        -o ExitOnForwardFailure=yes \`
+        -o ServerAliveInterval=30 \`
+        -o ServerAliveCountMax=3 \`
+        -o TCPKeepAlive=yes \`
+        -o BatchMode=yes \`
+        -o StrictHostKeyChecking=accept-new \`
+        \${UbuntuUser}@\${UbuntuHost}
 
     Start-Sleep -Seconds 5
 }
@@ -177,30 +177,30 @@ while (\$true) {
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue;
 
 # Background task
-$Action=New-ScheduledTaskAction `
-    -Execute "powershell.exe" `
-    -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"${TunnelScript}`"";
+$Action=New-ScheduledTaskAction \`
+    -Execute "powershell.exe" \`
+    -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File \`"\${TunnelScript}\`"";
 
 $Trigger=New-ScheduledTaskTrigger -AtStartup;
 
-$Principal=New-ScheduledTaskPrincipal `
-    -UserId "SYSTEM" `
-    -LogonType ServiceAccount `
+$Principal=New-ScheduledTaskPrincipal \`
+    -UserId "SYSTEM" \`
+    -LogonType ServiceAccount \`
     -RunLevel Highest;
 
-$Settings=New-ScheduledTaskSettingsSet `
-    -AllowStartIfOnBatteries `
-    -DontStopIfGoingOnBatteries `
-    -StartWhenAvailable `
-    -ExecutionTimeLimit ([TimeSpan]::Zero) `
-    -RestartCount 999 `
+$Settings=New-ScheduledTaskSettingsSet \`
+    -AllowStartIfOnBatteries \`
+    -DontStopIfGoingOnBatteries \`
+    -StartWhenAvailable \`
+    -ExecutionTimeLimit ([TimeSpan]::Zero) \`
+    -RestartCount 999 \`
     -RestartInterval (New-TimeSpan -Minutes 1);
 
-Register-ScheduledTask `
-    -TaskName $TaskName `
-    -Action $Action `
-    -Trigger $Trigger `
-    -Principal $Principal `
+Register-ScheduledTask \`
+    -TaskName $TaskName \`
+    -Action $Action \`
+    -Trigger $Trigger \`
+    -Principal $Principal \`
     -Settings $Settings | Out-Null;
 
 Start-ScheduledTask -TaskName $TaskName;
@@ -217,7 +217,7 @@ Write-Host "Tunnel background task:";
 Get-ScheduledTask -TaskName $TaskName | Select-Object TaskName,State;
 Write-Host "";
 Write-Host "Dari Ubuntu akses Windows dengan:";
-Write-Host "ssh -p $RemotePort WINDOWS_USERNAME@127.0.0.1" -ForegroundColor Cyan;`;
+Write-Host "ssh -p $RemotePort WINDOWS_USERNAME@127.0.0.1" -ForegroundColor Cyan;\`;
 }
 
 export function ShellLibraryClient({ locale }: Props) {
