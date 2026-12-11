@@ -373,7 +373,7 @@ export function ShellLibraryClient({ locale }: Props) {
 
   function savePublicKey() {
     const candidate = publicKeyDraft.trim();
-    if (!/^ssh-ed25519\\s+[A-Za-z0-9+/=]+(?:\\s+.*)?$/.test(candidate)) {
+    if (!/^ssh-ed25519\s+[A-Za-z0-9+/=]+(?:\s+.*)?$/.test(candidate)) {
       setPublicKeyMessage(t.publicKeyInvalid);
       return;
     }
