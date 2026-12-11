@@ -57,6 +57,13 @@ const copy = {
     ubuntuAdminKeyDesc: "Jalankan di terminal Ubuntu Server, bukan Windows CMD/PowerShell. Salin public key yang tampil ke skrip Windows administrator.",
     windowsAdminTitle: "Akses administrator Ubuntu → Windows",
     windowsAdminDesc: "Membuat akun lokal ubuntu-admin, memberinya hak Administrator, dan memasang public key Ubuntu. Jalankan di PowerShell sebagai Administrator; tidak membuka port firewall.",
+    publicKeyLabel: "Public key Ubuntu",
+    publicKeyPlaceholder: "Tempel key ssh-ed25519 dari Ubuntu",
+    savePublicKey: "Simpan key",
+    copyPublicKey: "Salin key tersimpan",
+    publicKeySaved: "Tersimpan di browser ini.",
+    publicKeyInvalid: "Format key tidak valid. Pastikan diawali ssh-ed25519.",
+    publicKeyStorageNote: "Key disimpan di browser ini, tidak dikirim ke server.",
     ubuntuCoordinatorTitle: "Koordinator Ubuntu (Bash)",
     ubuntuCoordinatorDesc: "Jalankan dari Ubuntu Server, bukan Windows. Cek Windows, buka sesi SSH, dan transfer file melalui tunnel port 2222.",
     windowsBackupTitle: "Backup Documents Windows → Ubuntu",
@@ -98,6 +105,13 @@ const copy = {
     ubuntuAdminKeyDesc: "Run in the Ubuntu Server terminal, not Windows CMD/PowerShell. Copy the displayed public key into the Windows administrator script.",
     windowsAdminTitle: "Ubuntu → Windows administrator access",
     windowsAdminDesc: "Creates a local ubuntu-admin account, grants it Administrator rights, and installs Ubuntu's public key. Run in elevated PowerShell; it does not open a firewall port.",
+    publicKeyLabel: "Ubuntu public key",
+    publicKeyPlaceholder: "Paste the ssh-ed25519 key from Ubuntu",
+    savePublicKey: "Save key",
+    copyPublicKey: "Copy saved key",
+    publicKeySaved: "Saved in this browser.",
+    publicKeyInvalid: "Invalid key format. It should start with ssh-ed25519.",
+    publicKeyStorageNote: "The key stays in this browser and is not sent to the server.",
     ubuntuCoordinatorTitle: "Ubuntu Coordinator (Bash)",
     ubuntuCoordinatorDesc: "Run on Ubuntu Server, not Windows. Check Windows, open SSH sessions, and transfer files through tunnel port 2222.",
     windowsBackupTitle: "Windows Documents → Ubuntu backup",
@@ -136,6 +150,13 @@ const copy = {
     ubuntuAdminKeyDesc: "请在 Ubuntu Server 终端运行，不要在 Windows CMD/PowerShell 运行。将显示的公钥粘贴到 Windows 管理员脚本中。",
     windowsAdminTitle: "Ubuntu → Windows 管理员访问",
     windowsAdminDesc: "创建本地 ubuntu-admin 账户、授予管理员权限并安装 Ubuntu 公钥。请在管理员 PowerShell 中运行；不会开放防火墙端口。",
+    publicKeyLabel: "Ubuntu 公钥",
+    publicKeyPlaceholder: "粘贴来自 Ubuntu 的 ssh-ed25519 密钥",
+    savePublicKey: "保存密钥",
+    copyPublicKey: "复制已保存密钥",
+    publicKeySaved: "已保存在此浏览器中。",
+    publicKeyInvalid: "密钥格式无效，请确认以 ssh-ed25519 开头。",
+    publicKeyStorageNote: "密钥仅保存在此浏览器，不会发送到服务器。",
     ubuntuCoordinatorTitle: "Ubuntu 协调脚本（Bash）",
     ubuntuCoordinatorDesc: "请在 Ubuntu Server 上运行，不要在 Windows 上运行。检查 Windows、连接 SSH 并通过 2222 隧道传输文件。",
     windowsBackupTitle: "Windows Documents → Ubuntu 备份",
@@ -275,11 +296,20 @@ export function ShellLibraryClient({ locale }: Props) {
   const [user, setUser] = useState("mrbowo");
   const [port, setPort] = useState("2222");
   const [copied, setCopied] = useState("");
+  const [publicKeyDraft, setPublicKeyDraft] = useState("");
+  const [savedPublicKey, setSavedPublicKey] = useState("");
+  const [publicKeyMessage, setPublicKeyMessage] = useState("");
 
   const script = useMemo(
     () => buildReverseSshScript(host, user, port),
     [host, user, port]
   );
+
+  useEffect(() => {
+    const savedKey = window.localStorage.getItem("shell-library-ubuntu-public-key") || "";
+    setPublicKeyDraft(savedKey);
+    setSavedPublicKey(savedKey);
+  }, []);
 
   useEffect(() => {
     fetch("/api/shell-library/access", { cache: "no-store" })
@@ -338,6 +368,25 @@ export function ShellLibraryClient({ locale }: Props) {
   async function copyScript(text: string, id: string) {
     await navigator.clipboard.writeText(text);
     setCopied(id);
+    window.setTimeout(() => setCopied(""), 1800);
+  }
+
+  function savePublicKey() {
+    const candidate = publicKeyDraft.trim();
+    if (!/^ssh-ed25519\\s+[A-Za-z0-9+/=]+(?:\\s+.*)?$/.test(candidate)) {
+      setPublicKeyMessage(t.publicKeyInvalid);
+      return;
+    }
+    window.localStorage.setItem("shell-library-ubuntu-public-key", candidate);
+    setPublicKeyDraft(candidate);
+    setSavedPublicKey(candidate);
+    setPublicKeyMessage(t.publicKeySaved);
+  }
+
+  async function copyPublicKey() {
+    if (!savedPublicKey) return;
+    await navigator.clipboard.writeText(savedPublicKey);
+    setCopied("ubuntu-public-key");
     window.setTimeout(() => setCopied(""), 1800);
   }
 
@@ -520,6 +569,33 @@ export function ShellLibraryClient({ locale }: Props) {
                 <h2 className="mt-4 text-lg font-bold text-white">{item.title}</h2>
                 <p className="mt-2 text-sm leading-5 text-slate-400">{item.description}</p>
               </div>
+              {item.id === "windows-admin" && (
+                <div className="space-y-3 border-b border-white/10 p-5">
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-300">{t.publicKeyLabel}</span>
+                    <textarea
+                      rows={3}
+                      value={publicKeyDraft}
+                      onChange={(event) => {
+                        setPublicKeyDraft(event.target.value);
+                        setPublicKeyMessage("");
+                      }}
+                      placeholder={t.publicKeyPlaceholder}
+                      className="w-full resize-y rounded-lg border border-white/10 bg-[#0b1527] px-3 py-2 text-xs leading-5 text-slate-100 outline-none placeholder:text-slate-500 focus:border-blue-400/60"
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={savePublicKey} className="rounded-lg border border-blue-400/20 bg-blue-500/10 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/20">
+                      {t.savePublicKey}
+                    </button>
+                    <button type="button" onClick={copyPublicKey} disabled={!savedPublicKey} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">
+                      {copied === "ubuntu-public-key" ? <Check className="size-3.5 text-emerald-300" /> : <Clipboard className="size-3.5" />}
+                      {copied === "ubuntu-public-key" ? t.copied : t.copyPublicKey}
+                    </button>
+                  </div>
+                  <p className="text-xs leading-5 text-slate-500">{publicKeyMessage || (savedPublicKey ? t.publicKeySaved : t.publicKeyStorageNote)}</p>
+                </div>
+              )}
               <div className="flex flex-1 flex-col gap-4 p-5">
                 <div className="text-xs font-medium text-slate-500">{t.previewLabel} · {t.previewHint}</div>
                 <pre className="max-h-32 overflow-hidden rounded-xl border border-white/10 bg-[#030712] p-3 text-[11px] leading-5 text-slate-400"><code>{previewScript(item.script)}</code></pre>
